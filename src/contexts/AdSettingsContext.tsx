@@ -44,7 +44,7 @@ export const AdSettingsProvider = ({ children }: { children: ReactNode }) => {
 
       if (data) {
         setAdSettings({
-          id: data.id,
+          id: data.id || "",
           ad_client_id: data.ad_client_id,
           header_ad_enabled: data.header_ad_enabled ?? false,
           header_ad_slot: data.header_ad_slot,
