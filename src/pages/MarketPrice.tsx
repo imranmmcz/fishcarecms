@@ -17,7 +17,6 @@ import Footer from "@/components/Footer";
 import RecommendedProductsSlider from "@/components/RecommendedProductsSlider";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
 import { marketPricesRepo } from "@/repositories/marketPrices";
 import { getDivisions, getDistrictsByDivision, getUpazilasByDistrict } from "@/data/bangladeshLocationData";
 import { fishSpecies } from "@/data/fishData";
