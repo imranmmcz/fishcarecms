@@ -109,19 +109,29 @@ router.post('/', authenticateToken, async (req, res) => {
 
     const fields = [fish_name, fish_name_bn, division, district, upazila];
     const price = Number(price_per_kg);
+    const minPrice = min_price === undefined || min_price === null || min_price === '' ? null : Number(min_price);
+    const maxPrice = max_price === undefined || max_price === null || max_price === '' ? null : Number(max_price);
+    const validPriceDate = price_date === undefined ||
+      (typeof price_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(price_date) &&
+        !Number.isNaN(Date.parse(`${price_date}T00:00:00Z`)));
     if (
       fields.some((value) => typeof value !== 'string' || !value.trim()) ||
       fields.some((value) => value.length > 255) ||
-      !Number.isFinite(price) || price <= 0
+      !Number.isFinite(price) || price <= 0 ||
+      (minPrice !== null && (!Number.isFinite(minPrice) || minPrice < 0)) ||
+      (maxPrice !== null && (!Number.isFinite(maxPrice) || maxPrice < 0)) ||
+      (minPrice !== null && maxPrice !== null && minPrice > maxPrice) ||
+      (market_name != null && (typeof market_name !== 'string' || market_name.length > 255)) ||
+      !validPriceDate
     ) {
-      return res.status(400).json({ error: 'Required fields missing' });
+      return res.status(400).json({ error: 'Invalid market price submission' });
     }
 
     const [result] = await db.execute(
       `INSERT INTO market_prices 
        (fish_name, fish_name_bn, price_per_kg, min_price, max_price, division, district, upazila, market_name, price_date, user_id, created_at, updated_at) 
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())`,
-      [fish_name.trim(), fish_name_bn.trim(), price, min_price ?? null, max_price ?? null,
+      [fish_name.trim(), fish_name_bn.trim(), price, minPrice, maxPrice,
         division.trim(), district.trim(), upazila.trim(), market_name?.trim() || null,
         price_date || new Date().toISOString().split('T')[0], req.user.id]
     );
