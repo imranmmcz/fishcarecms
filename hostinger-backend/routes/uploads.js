@@ -28,6 +28,16 @@ const privateUrlFor = (req, bucket, filename, expiresIn = 3600) => {
   return `${getBaseUrl(req)}/api/upload/signed?token=${token}`;
 };
 
+const requireOwnBlogImageFolder = (req, res, next) => {
+  if (req.params.bucket !== 'blog-images') return next();
+  const requestedPath = String(req.params[0] || '').replace(/^\/+/, '');
+  const ownerFolder = requestedPath.split('/')[0];
+  if (!req.user || !ownerFolder || ownerFolder !== String(req.user.id)) {
+    return res.status(403).json({ error: 'Blog images must be uploaded to your own folder' });
+  }
+  next();
+};
+
 // ============= GENERIC BUCKET API (Supabase-Storage compatible) =============
 // POST /api/upload/bucket/:bucket/*   → upload (multipart "file")
 // GET  /api/upload/bucket/:bucket/list?prefix=…
@@ -38,6 +48,7 @@ const privateUrlFor = (req, bucket, filename, expiresIn = 3600) => {
 router.post(
   '/bucket/:bucket/*?',
   authenticateToken,
+  requireOwnBlogImageFolder,
   (req, res, next) => uploadBucket.single('file')(req, res, next),
   async (req, res) => {
     try {
