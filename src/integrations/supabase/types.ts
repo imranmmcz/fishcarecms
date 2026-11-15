@@ -1734,6 +1734,7 @@ export type Database = {
           price_per_kg: number
           upazila: string
           updated_at: string
+          user_id: string | null
         }
         Insert: {
           created_at?: string
@@ -1749,6 +1750,7 @@ export type Database = {
           price_per_kg: number
           upazila: string
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
           created_at?: string
@@ -1764,6 +1766,7 @@ export type Database = {
           price_per_kg?: number
           upazila?: string
           updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -3746,7 +3749,99 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      ad_settings_public: {
+        Row: {
+          ad_client_id: string | null
+          between_modules_ad_enabled: boolean | null
+          between_modules_ad_slot: string | null
+          footer_ad_enabled: boolean | null
+          footer_ad_slot: string | null
+          header_ad_enabled: boolean | null
+          header_ad_slot: string | null
+          id: string | null
+          in_article_ad_enabled: boolean | null
+          in_article_ad_slot: string | null
+          sidebar_ad_enabled: boolean | null
+          sidebar_ad_slot: string | null
+        }
+        Insert: {
+          ad_client_id?: string | null
+          between_modules_ad_enabled?: boolean | null
+          between_modules_ad_slot?: string | null
+          footer_ad_enabled?: boolean | null
+          footer_ad_slot?: string | null
+          header_ad_enabled?: boolean | null
+          header_ad_slot?: string | null
+          id?: string | null
+          in_article_ad_enabled?: boolean | null
+          in_article_ad_slot?: string | null
+          sidebar_ad_enabled?: boolean | null
+          sidebar_ad_slot?: string | null
+        }
+        Update: {
+          ad_client_id?: string | null
+          between_modules_ad_enabled?: boolean | null
+          between_modules_ad_slot?: string | null
+          footer_ad_enabled?: boolean | null
+          footer_ad_slot?: string | null
+          header_ad_enabled?: boolean | null
+          header_ad_slot?: string | null
+          id?: string | null
+          in_article_ad_enabled?: boolean | null
+          in_article_ad_slot?: string | null
+          sidebar_ad_enabled?: boolean | null
+          sidebar_ad_slot?: string | null
+        }
+        Relationships: []
+      }
+      market_prices_public: {
+        Row: {
+          created_at: string | null
+          district: string | null
+          division: string | null
+          fish_name: string | null
+          fish_name_bn: string | null
+          id: string | null
+          market_name: string | null
+          max_price: number | null
+          min_price: number | null
+          price_date: string | null
+          price_per_kg: number | null
+          upazila: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          district?: string | null
+          division?: string | null
+          fish_name?: string | null
+          fish_name_bn?: string | null
+          id?: string | null
+          market_name?: string | null
+          max_price?: number | null
+          min_price?: number | null
+          price_date?: string | null
+          price_per_kg?: number | null
+          upazila?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          district?: string | null
+          division?: string | null
+          fish_name?: string | null
+          fish_name_bn?: string | null
+          id?: string | null
+          market_name?: string | null
+          max_price?: number | null
+          min_price?: number | null
+          price_date?: string | null
+          price_per_kg?: number | null
+          upazila?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       check_login_rate_limit: {
@@ -3805,6 +3900,15 @@ export type Database = {
       }
       is_mobile_available: { Args: { mobile_number: string }; Returns: boolean }
       is_user_blocked: { Args: { check_user_id: string }; Returns: boolean }
+      log_partner_referral_click: {
+        Args: {
+          p_code: string
+          p_landing_url?: string
+          p_referrer?: string
+          p_user_agent?: string
+        }
+        Returns: undefined
+      }
       log_security_event: {
         Args: {
           _action?: string
