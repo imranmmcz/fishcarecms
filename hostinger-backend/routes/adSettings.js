@@ -117,7 +117,13 @@ router.put('/', authenticateToken, requireAdmin, async (req, res) => {
       );
     }
 
-    const [settings] = await db.execute('SELECT * FROM ad_settings LIMIT 1');
+    const [settings] = await db.execute(
+      `SELECT ad_client_id, header_ad_enabled, header_ad_slot,
+              sidebar_ad_enabled, sidebar_ad_slot, footer_ad_enabled, footer_ad_slot,
+              in_article_ad_enabled, in_article_ad_slot,
+              between_modules_ad_enabled, between_modules_ad_slot
+         FROM ad_settings LIMIT 1`
+    );
 
     res.json({ settings: settings[0] });
   } catch (error) {

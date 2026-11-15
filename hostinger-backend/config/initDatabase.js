@@ -90,6 +90,14 @@ async function runSchemaFile(conn, file) {
   }
 }
 
+async function ensureMarketPriceOwnerColumn(conn) {
+  const [columns] = await conn.query("SHOW COLUMNS FROM market_prices LIKE 'user_id'");
+  if (columns.length === 0) {
+    await conn.query('ALTER TABLE market_prices ADD COLUMN user_id INT NULL');
+    console.log('   ✅ Added market_prices.user_id for contributor ownership');
+  }
+}
+
 async function applyAllSchemas() {
   const conn = await mysql.createConnection({
     host: process.env.DB_HOST || 'localhost',
@@ -122,6 +130,9 @@ async function applyAllSchemas() {
     for (const file of extras) {
       await runSchemaFile(conn, file);
     }
+
+    // Preserve existing rows while enabling ownership for future submissions.
+    await ensureMarketPriceOwnerColumn(conn);
 
     console.log('✅ Database bootstrap complete');
   } finally {

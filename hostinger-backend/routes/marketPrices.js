@@ -9,7 +9,9 @@ router.get('/', async (req, res) => {
   try {
     const { division, district, upazila, search, limit = 100, offset = 0 } = req.query;
 
-    let query = 'SELECT * FROM market_prices WHERE 1=1';
+    let query = `SELECT id, fish_name, fish_name_bn, price_per_kg, min_price, max_price,
+                        division, district, upazila, market_name, price_date, created_at, updated_at
+                   FROM market_prices WHERE 1=1`;
     const params = [];
 
     if (division) {
@@ -79,7 +81,12 @@ router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
 
-    const [prices] = await db.execute('SELECT * FROM market_prices WHERE id = ?', [id]);
+    const [prices] = await db.execute(
+      `SELECT id, fish_name, fish_name_bn, price_per_kg, min_price, max_price,
+              division, district, upazila, market_name, price_date, created_at, updated_at
+         FROM market_prices WHERE id = ?`,
+      [id]
+    );
 
     if (prices.length === 0) {
       return res.status(404).json({ error: 'Market price not found' });
@@ -92,26 +99,39 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// Create market price (Admin only)
-router.post('/', authenticateToken, requireAdmin, async (req, res) => {
+// Authenticated contributors can submit prices; ownership is always taken from the verified token.
+router.post('/', authenticateToken, async (req, res) => {
   try {
     const {
       fish_name, fish_name_bn, price_per_kg, min_price, max_price,
       division, district, upazila, market_name, price_date
     } = req.body;
 
-    if (!fish_name || !fish_name_bn || !price_per_kg || !division || !district || !upazila) {
+    const fields = [fish_name, fish_name_bn, division, district, upazila];
+    const price = Number(price_per_kg);
+    if (
+      fields.some((value) => typeof value !== 'string' || !value.trim()) ||
+      fields.some((value) => value.length > 255) ||
+      !Number.isFinite(price) || price <= 0
+    ) {
       return res.status(400).json({ error: 'Required fields missing' });
     }
 
     const [result] = await db.execute(
       `INSERT INTO market_prices 
-       (fish_name, fish_name_bn, price_per_kg, min_price, max_price, division, district, upazila, market_name, price_date, created_at, updated_at) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())`,
-      [fish_name, fish_name_bn, price_per_kg, min_price || null, max_price || null, division, district, upazila, market_name || null, price_date || new Date().toISOString().split('T')[0]]
+       (fish_name, fish_name_bn, price_per_kg, min_price, max_price, division, district, upazila, market_name, price_date, user_id, created_at, updated_at) 
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())`,
+      [fish_name.trim(), fish_name_bn.trim(), price, min_price ?? null, max_price ?? null,
+        division.trim(), district.trim(), upazila.trim(), market_name?.trim() || null,
+        price_date || new Date().toISOString().split('T')[0], req.user.id]
     );
 
-    const [newPrice] = await db.execute('SELECT * FROM market_prices WHERE id = ?', [result.insertId]);
+    const [newPrice] = await db.execute(
+      `SELECT id, fish_name, fish_name_bn, price_per_kg, min_price, max_price,
+              division, district, upazila, market_name, price_date, created_at, updated_at
+         FROM market_prices WHERE id = ?`,
+      [result.insertId]
+    );
 
     res.status(201).json({ price: newPrice[0] });
   } catch (error) {

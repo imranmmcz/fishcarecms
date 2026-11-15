@@ -144,6 +144,7 @@ CREATE TABLE IF NOT EXISTS market_prices (
     upazila VARCHAR(100) NOT NULL,
     market_name VARCHAR(255),
     price_date DATE NOT NULL DEFAULT (CURRENT_DATE),
+    user_id INT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_division (division),
