@@ -15,6 +15,7 @@ const mysqlMarketPrices = readFileSync(resolve(process.cwd(), "hostinger-backend
 const mysqlAdSettings = readFileSync(resolve(process.cwd(), "hostinger-backend/routes/adSettings.js"), "utf8");
 const mysqlSchemaBootstrap = readFileSync(resolve(process.cwd(), "hostinger-backend/config/initDatabase.js"), "utf8");
 const mcpBundle = readFileSync(resolve(process.cwd(), "supabase/functions/mcp/index.ts"), "utf8");
+const mcpMarketTool = readFileSync(resolve(process.cwd(), "src/lib/mcp/tools/list_market_prices.ts"), "utf8");
 
 describe("selected security rules across application paths", () => {
   it("limits public ad settings to display fields and keeps editing admin-only", () => {
@@ -36,6 +37,8 @@ describe("selected security rules across application paths", () => {
     expect(mysqlMarketPrices).toMatch(/SELECT id, fish_name, fish_name_bn, price_per_kg/);
     expect(mcpBundle).toMatch(/from\("market_prices_public"\)/);
     expect(mcpBundle).not.toMatch(/from\("market_prices"\)/);
+    expect(mcpMarketTool).toMatch(/from\("market_prices_public"\)/);
+    expect(mcpMarketTool).toMatch(/district\.ilike[\s\S]*market_name\.ilike/);
   });
 
   it("validates referral click logging and prevents direct inserts", () => {
