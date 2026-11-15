@@ -18,7 +18,7 @@ export default defineTool({
     if (denied) return denied;
     const supabase = supabaseForUser(ctx);
     let q = supabase
-      .from("market_prices")
+      .from("market_prices_public")
       .select("*")
       .order("created_at", { ascending: false })
       .limit(limit);

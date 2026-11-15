@@ -222,7 +222,7 @@ export function useBlogActions() {
     if (data.imageFiles && data.imageFiles.length > 0 && post) {
       for (let i = 0; i < data.imageFiles.length; i++) {
         const file = data.imageFiles[i];
-        const filePath = `${post.id}/${Date.now()}-${file.name}`;
+        const filePath = `${user.id}/${post.id}/${Date.now()}-${file.name}`;
         const { error: uploadError } = await appStorage
           .from("blog-images")
           .upload(filePath, file);

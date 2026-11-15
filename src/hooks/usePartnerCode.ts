@@ -70,12 +70,13 @@ export function usePartnerCode() {
 // Track click on landing
 export async function logReferralClick(code: string) {
   try {
-    await (supabase as any).from("partner_referral_clicks").insert({
-      code: code.toUpperCase(),
-      user_agent: typeof navigator !== "undefined" ? navigator.userAgent : null,
-      referrer: typeof document !== "undefined" ? document.referrer : null,
-      landing_url: typeof window !== "undefined" ? window.location.href : null,
+    const { error } = await supabase.rpc("log_partner_referral_click", {
+      p_code: code.toUpperCase(),
+      p_user_agent: typeof navigator !== "undefined" ? navigator.userAgent : null,
+      p_referrer: typeof document !== "undefined" ? document.referrer : null,
+      p_landing_url: typeof window !== "undefined" ? window.location.href : null,
     });
+    if (error) throw error;
   } catch (e) {
     console.warn("referral click log failed", e);
   }

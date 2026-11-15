@@ -35,7 +35,7 @@ export const AdSettingsProvider = ({ children }: { children: ReactNode }) => {
   const fetchAdSettings = async () => {
     try {
       const { data, error } = await supabase
-        .from("ad_settings")
+        .from("ad_settings_public")
         .select("*")
         .limit(1)
         .maybeSingle();
