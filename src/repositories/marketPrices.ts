@@ -52,7 +52,7 @@ function normalize(row: any): MarketPrice {
 const isMy = () => getDataSource("market_prices") === "mysql";
 
 async function listSupa(q: MarketPriceQuery = {}): Promise<MarketPrice[]> {
-  let query = supabase.from("market_prices").select("*").order("updated_at", { ascending: false });
+  let query = supabase.from("market_prices_public").select("*").order("updated_at", { ascending: false });
   if (q.division) query = query.eq("division", q.division);
   if (q.district) query = query.eq("district", q.district);
   if (q.upazila) query = query.eq("upazila", q.upazila);
@@ -86,7 +86,13 @@ export const marketPricesRepo = {
       const res = await apiClient.post<{ price: any }>("/api/market-prices", input);
       return normalize(res.price);
     }
-    const { data, error } = await supabase.from("market_prices").insert(input as any).select("*").single();
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    if (userError || !userData.user) throw userError || new Error("Sign in is required to submit a market price.");
+    const { data, error } = await supabase
+      .from("market_prices")
+      .insert({ ...input, user_id: userData.user.id } as any)
+      .select("*")
+      .single();
     if (error) throw error;
     return normalize(data);
   },

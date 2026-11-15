@@ -18,12 +18,17 @@ export default defineTool({
     if (denied) return denied;
     const supabase = supabaseForUser(ctx);
     let q = supabase
-      .from("market_prices")
+      .from("market_prices_public")
       .select("*")
       .order("created_at", { ascending: false })
       .limit(limit);
     if (fish_name) q = q.ilike("fish_name", `%${fish_name}%`);
-    if (location) q = q.ilike("location", `%${location}%`);
+    if (location) {
+      const escapedLocation = location.replace(/[\\"]/g, "\\$&");
+      q = q.or(
+        `district.ilike."%${escapedLocation}%",market_name.ilike."%${escapedLocation}%"`
+      );
+    }
     const { data, error } = await q;
     if (error) {
       return { content: [{ type: "text", text: error.message }], isError: true };

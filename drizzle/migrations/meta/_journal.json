@@ -22,6 +22,13 @@
       "when": 1794659447418,
       "tag": "0002_restrict_role_permission_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794717213041,
+      "tag": "0003_tighten_selected_public_access",
+      "breakpoints": true
     }
   ]
 }

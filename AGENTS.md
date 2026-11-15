@@ -1,2 +1,3 @@
 Keep API base/path composition in `src/lib/apiUrl.ts` so a configured `/api` prefix is never duplicated across backend requests.
 Record Supabase sign-in attempts only through the `secure-login` Edge Function, which verifies credentials before using its privileged database access.
+Keep blog-image uploads scoped to the authenticated user's top-level folder in both Lovable Cloud storage policies and the Hostinger upload API; upload paths must use the same user ID.
