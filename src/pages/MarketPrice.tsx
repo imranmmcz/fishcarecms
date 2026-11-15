@@ -197,26 +197,10 @@ const MarketPrice = () => {
     fetchPrices();
   }, [division, district, upazila]);
 
-  // Realtime subscription
+  // Refresh the public projection periodically; the underlying table is now owner-scoped.
   useEffect(() => {
-    const channel = supabase
-      .channel("market_prices_changes")
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "market_prices",
-        },
-        () => {
-          fetchPrices();
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    const refreshTimer = window.setInterval(() => void fetchPrices(), 60_000);
+    return () => window.clearInterval(refreshTimer);
   }, [division, district, upazila]);
 
   const handleSearch = () => {
