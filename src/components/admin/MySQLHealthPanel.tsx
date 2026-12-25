@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
 import { Activity, Loader2, RefreshCw, Database } from "lucide-react";
 import { apiClient, ApiError } from "@/lib/apiClient";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -60,10 +61,13 @@ export default function MySQLHealthPanel() {
             {bn ? "ব্যাকএন্ড থেকে সরাসরি DB পিং ও রো-কাউন্ট" : "Direct DB ping and row counts from backend"}
           </CardDescription>
         </div>
-        <Button variant="outline" size="sm" onClick={load} disabled={loading}>
-          {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-2" />}
-          {bn ? "রিফ্রেশ" : "Refresh"}
-        </Button>
+        <div className="flex items-center gap-2">
+          {data && <Badge variant="default">{bn ? "MySQL সংযুক্ত" : "MySQL connected"}</Badge>}
+          <Button variant="outline" size="sm" onClick={load} disabled={loading}>
+            {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-2" />}
+            {bn ? "রিফ্রেশ" : "Refresh"}
+          </Button>
+        </div>
       </CardHeader>
       <CardContent className="space-y-4">
         {error && (

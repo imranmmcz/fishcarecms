@@ -4,6 +4,7 @@
  * localStorage — completely independent of the Supabase session.
  */
 import { getApiBaseUrl } from "@/lib/apiClient";
+import { buildApiUrl } from "@/lib/apiUrl";
 import { MYSQL_TOKEN_KEY } from "@/lib/authProvider";
 
 export interface MysqlUser {
@@ -50,7 +51,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new Error("ব্যাকএন্ড URL সেট করা নেই। Admin → Database Config থেকে সেট করুন।");
   }
   const token = getToken();
-  const res = await fetch(`${base}/api/auth${path}`, {
+  const res = await fetch(buildApiUrl(base, `/api/auth${path}`), {
     ...init,
     headers: {
       "Content-Type": "application/json",

@@ -6,6 +6,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { buildApiUrl } from "@/lib/apiUrl";
+import { isMysqlAuth, MYSQL_TOKEN_KEY } from "@/lib/authProvider";
 
 const API_STORAGE_KEY = "api_server_config";
 const CANONICAL_API_URL = "https://api.fishcare.com.bd/api";
@@ -68,6 +69,10 @@ export class ApiError extends Error {
 }
 
 async function authHeader(): Promise<Record<string, string>> {
+  if (isMysqlAuth()) {
+    const token = localStorage.getItem(MYSQL_TOKEN_KEY);
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   return token ? { Authorization: `Bearer ${token}` } : {};

@@ -25,4 +25,10 @@ describe("buildApiUrl", () => {
       buildApiUrl("https://api.fishcare.com.bd/api/", "/health")
     ).toBe("https://api.fishcare.com.bd/api/health");
   });
+
+  it("keeps MySQL auth endpoints to a single /api prefix", () => {
+    expect(
+      buildApiUrl("https://api.fishcare.com.bd/api", "/api/auth/signin")
+    ).toBe("https://api.fishcare.com.bd/api/auth/signin");
+  });
 });
