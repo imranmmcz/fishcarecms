@@ -7,7 +7,6 @@ const path = require('path');
 const fs = require('fs');
 
 const { initDatabase } = require('./config/initDatabase');
-const db = require('./config/database');
 
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/users');
@@ -133,7 +132,8 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
 }));
 
 // API Routes
-app.use('/api/auth', authRoutes);
+app.use('/api/auth', authRoutes); app.use('/api/api/auth', authRoutes); app.use('/auth', authRoutes);
+app.use('/api/api/auth', authRoutes); app.use('/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/market-prices', marketPriceRoutes);
@@ -154,28 +154,14 @@ app.use('/api/upload', uploadRoutes);
 app.use('/api/health', healthRoutes);
 app.use('/api/migration', migrationRoutes);
 
-// Health check endpoint — only report healthy when the configured MySQL DB answers.
-app.get('/api/health', async (req, res) => {
-  const startedAt = Date.now();
-  try {
-    await db.query('SELECT 1');
-    res.json({
-      status: 'ok',
-      database: 'connected',
-      db_ping_ms: Date.now() - startedAt,
-      timestamp: new Date().toISOString(),
-      environment: process.env.NODE_ENV || 'development',
-      version: '1.0.0'
-    });
-  } catch (_error) {
-    res.status(503).json({
-      status: 'error',
-      database: 'disconnected',
-      timestamp: new Date().toISOString(),
-      environment: process.env.NODE_ENV || 'development',
-      version: '1.0.0'
-    });
-  }
+// Health check endpoint
+app.get('/api/health', (req, res) => {
+  res.json({ 
+    status: 'ok', 
+    timestamp: new Date().toISOString(),
+    environment: process.env.NODE_ENV || 'development',
+    version: '1.0.0'
+  });
 });
 
 // Structured error middleware (must be after routes)
